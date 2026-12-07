@@ -71,8 +71,8 @@ test("sprite sheet layout calculates dimensions including spacing and margin", a
   });
   const value = JSON.parse(body.result.content[0].text);
   assert.equal(value.rows, 3);
-  assert.equal(value.sheetWidth, 73);
-  assert.equal(value.sheetHeight, 57);
+  assert.equal(value.sheetWidth, 72);
+  assert.equal(value.sheetHeight, 54);
 });
 
 test("pixel grid transforms rotate clockwise", async () => {

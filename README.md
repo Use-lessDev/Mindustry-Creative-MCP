@@ -1,62 +1,96 @@
 # Mindustry Creative MCP
 
-**Versão:** 0.1.0  
-**Status:** fundação inicial — ainda não é uma integração completa com openDAW.
+**Version:** 0.2.0  
+**Status:** MCP foundation + live openDAW Agent Relay bridge. Cloudflare deployment and end-to-end connection still need to be configured and tested.
 
-Um MCP e painel web mobile-first para apoiar a criação de assets de Mindustry e preparar fluxos de produção musical.
+MCP server and mobile-first panel for Mindustry pixel-art workflows and music editing through a real openDAW browser session.
 
-## O que existe nesta versão
+## What's implemented
 
-### Ferramentas MCP
-- `validate_sprite_grid`: valida dimensões e divisibilidade por uma grade de pixels.
-- `create_sprite_sheet_layout`: calcula linhas, colunas, margens, espaçamento e tamanho final de uma sprite sheet.
-- `transform_pixel_grid`: espelha ou gira um grid textual de pixels.
-- `create_music_blueprint`: cria uma especificação de arranjo com BPM, tonalidade, estilo, duração e funções de faixa.
+### Mindustry / pixel-art tools
+- `validate_sprite_grid`: validate dimensions against a pixel grid.
+- `create_sprite_sheet_layout`: calculate sprite-sheet rows, columns, spacing and margins.
+- `transform_pixel_grid`: mirror or rotate a character-based pixel grid.
 
-### Painel
-- Interface inicial responsiva, em português.
-- Rota `/health` para verificar o Worker.
-- Endpoint MCP em `/mcp`.
+### Music planning
+- `create_music_blueprint`: create a musical arrangement blueprint with BPM, key, scale, style, duration and track roles.
 
-## O que ainda não está pronto
+### Live openDAW bridge
+This project forwards calls to the **official openDAW Agent Relay** at `https://live.opendaw.studio/agent/mcp`.
 
-- A interface completa do openDAW incorporada ao painel.
-- Controle de uma sessão openDAW pelo agente.
-- Projetos editáveis nativos do openDAW e salvamento de sessões.
-- Renderização/exportação de WAV, MP3 ou stems.
-- Autenticação e armazenamento persistente de projetos.
+Available MCP tools:
+- `opendaw_connection_help`: setup instructions.
+- `opendaw_agent_guide`: agent operating rules.
+- `opendaw_get_api`: read the actual scripting API from the connected studio.
+- `opendaw_get_context`: inspect project, selection, editor focus, playhead and loop.
+- `opendaw_begin_task` / `opendaw_end_task`: group edits into one undo step.
+- `opendaw_run_script`: execute JavaScript in the connected studio.
+- `opendaw_execute_script`: execute one script inside an automatically managed task.
 
-O blueprint musical desta versão é apenas uma especificação de arranjo. Ele **não** é um arquivo de projeto openDAW nem áudio renderizado.
+### How the bridge works
+1. Open [openDAW](https://opendaw.studio) in a browser and keep the studio tab open.
+2. In the studio menu, choose **Connect Agent → OpenDAW Server → Copy Command**.
+3. Keep the Bearer token from that command private.
+4. Configure your MCP client to connect to this project's deployed `/mcp` endpoint and send `Authorization: Bearer <OPENDAW_TOKEN>`.
+5. The Worker forwards each openDAW tool call to the official relay. The token is read from the incoming request and is not stored in this project.
 
-## Desenvolvimento local
+Example client configuration command (replace the Worker host and token locally):
+```bash
+claude mcp add --transport http mindustry-creative https://YOUR-WORKER.workers.dev/mcp --header "Authorization: Bearer YOUR_OPENDAW_TOKEN"
+```
 
-Requisitos: Node.js 20+ e npm.
+The studio must remain connected. If the browser studio disconnects, script calls cannot run. If the token expires or is rotated, update the MCP client's Authorization header.
+
+## Important security notes
+
+- The Bearer token is a credential for one openDAW studio. Never paste it into chat, source files, issues, screenshots, or commits.
+- Scripts execute in the user's connected studio and can modify the open project. Only run them when the user asked for the change.
+- The integration does not copy, bundle, or host the openDAW source code. It uses openDAW's published Agent Relay.
+- The official relay receives forwarded project/script requests. Review openDAW's privacy and licensing terms before deploying a modified or embedded copy of its SDK/studio.
+
+## What's not done yet
+
+- The complete openDAW interface is **not embedded inside** this panel; it remains the studio at opendaw.studio.
+- We have not deployed this Worker to a Cloudflare account.
+- End-to-end testing with a real openDAW token and active browser studio remains to be performed.
+- The music blueprint is not itself a native openDAW project or audio render.
+- Native editable project file generation and WAV/MP3/stem export from this panel are future work.
+
+## Local development
+
+Requirements: Node.js 22+ and npm.
 
 ```bash
 npm install
+npm run typecheck
 npm run dev
 ```
 
-- Painel: http://localhost:8787/
+- Panel: http://localhost:8787/
 - Health: http://localhost:8787/health
 - MCP: http://localhost:8787/mcp
 
-## Verificação e publicação
+## Cloudflare deployment
 
 ```bash
+npx wrangler login
 npm run typecheck
 npm run deploy
 ```
 
-Antes de publicar, configure sua conta Cloudflare no Wrangler. Nenhum segredo deve ser salvo no Git.
+After deployment, use the generated `workers.dev` URL as the host in the MCP client configuration. Do not place the openDAW token in Wrangler secrets or GitHub.
 
-## Arquitetura inicial
+## Architecture
 
-- Cloudflare Workers: endpoint MCP e entrega do painel estático.
-- Cloudflare Agents SDK: handler MCP stateless.
-- Zod: validação dos parâmetros das ferramentas.
-- openDAW: alvo planejado para a futura camada musical. A integração precisa respeitar a licença AGPL-3.0-or-later ou uma licença comercial compatível.
+- Cloudflare Workers serves the static panel and MCP HTTP endpoint.
+- Cloudflare Agents SDK `createMcpHandler` creates a stateless MCP server for each request.
+- MCP SDK v2 and Zod define and validate the tool schemas.
+- openDAW Agent Relay receives authenticated tool calls over HTTPS and routes them to the browser studio connected with that token.
 
-## Versionamento
+## openDAW licensing
 
-A versão será incrementada a cada mudança publicada no projeto.
+The openDAW repository is licensed under AGPL-3.0-or-later and offers a commercial licensing path. This project currently calls the hosted openDAW relay; it does not redistribute the openDAW studio or SDK. Before bundling, modifying, or hosting openDAW code as part of this product, review its license obligations.
+
+## Versioning
+
+Increment the version for every published change.

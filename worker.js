@@ -1,4 +1,4 @@
-const VERSION = "0.3.0";
+const VERSION = "0.3.1";
 const PROTOCOL_VERSION = "2025-11-25";
 const OPENDAW_RELAY = "https://live.opendaw.studio/agent/mcp";
 

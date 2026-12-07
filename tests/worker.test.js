@@ -29,7 +29,7 @@ test("health endpoint returns version and MCP tool count", async () => {
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.ok, true);
-  assert.equal(body.version, "0.3.0");
+  assert.equal(body.version, "0.3.1");
   assert.equal(body.tools, 11);
 });
 

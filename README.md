@@ -1,6 +1,6 @@
 # Mindustry Creative MCP
 
-**Version:** 0.2.2  
+**Version:** 0.2.3  
 **Status:** MCP foundation + live openDAW Agent Relay bridge. Cloudflare deployment and end-to-end connection still need to be configured and tested.
 
 MCP server and mobile-first panel for Mindustry pixel-art workflows and music editing through a real openDAW browser session.
@@ -25,7 +25,6 @@ Available MCP tools:
 - `opendaw_get_context`: inspect project, selection, editor focus, playhead and loop.
 - `opendaw_begin_task` / `opendaw_end_task`: group edits into one undo step.
 - `opendaw_run_script`: execute JavaScript in the connected studio.
-- `opendaw_execute_script`: execute one script inside an automatically managed task.
 
 ### How the bridge works
 1. Open [openDAW](https://opendaw.studio) in a browser and keep the studio tab open.

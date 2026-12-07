@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#17151f">
+  <title>Mindustry Creative MCP</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111018;--panel:#1b1925;--line:#343044;--text:#f2efff;--muted:#aaa4bd;--accent:#a78bfa}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#282039 0,#111018 48%);color:var(--text);font:16px system-ui,sans-serif;min-height:100vh}
+    main{width:min(920px,100%);margin:auto;padding:28px 18px 56px}.top{padding:26px 0 18px}.eyebrow{color:var(--accent);font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+    h1{font-size:clamp(2rem,8vw,3.4rem);line-height:1.02;margin:10px 0}p{color:var(--muted);line-height:1.6}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:22px}
+    article{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:20px}
+    h2{font-size:1.1rem;margin:0 0 8px}.tag{display:inline-block;color:#ddd3ff;background:#34294b;border-radius:999px;padding:5px 10px;font-size:.76rem}
+    code{color:#d8c9ff;background:#292536;padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+    .status{margin-top:22px;padding:14px 16px;border-left:3px solid var(--accent);background:#201c2b;border-radius:8px}
+    footer{margin-top:28px;color:var(--muted);font-size:.85rem}
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div class="eyebrow">Creative tools · MCP</div>
+      <h1>Mindustry<br>Creative MCP</h1>
+      <p>Um espaço para criar assets, organizar sprites e planejar música para projetos de Mindustry — pensado para funcionar bem no celular.</p>
+      <span class="tag">v0.1.0 · foundation</span>
+    </header>
+    <section class="grid">
+      <article><h2>Pixel art</h2><p>Validação de grade, cálculo de sprite sheets e transformações de grids em texto.</p></article>
+      <article><h2>Music workspace</h2><p>Gera um blueprint de arranjo com BPM, tonalidade, estilo e papéis de instrumentos, preparando a integração com openDAW.</p></article>
+      <article><h2>MCP endpoint</h2><p>Conecte um cliente compatível ao endpoint <code>/mcp</code>. Verifique o serviço em <code>/health</code>.</p></article>
+    </section>
+    <div class="status"><strong>Estado do projeto:</strong> fundação inicial. A integração real com a interface openDAW, edição de projetos e exportação de áudio ainda será construída nas próximas versões.</div>
+    <footer>Mindustry Creative MCP · Open-source project scaffold</footer>
+  </main>
+</body>
+</html>

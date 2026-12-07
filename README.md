@@ -1,6 +1,6 @@
 # Mindustry Creative MCP
 
-**Version:** 0.2.0  
+**Version:** 0.2.1  
 **Status:** MCP foundation + live openDAW Agent Relay bridge. Cloudflare deployment and end-to-end connection still need to be configured and tested.
 
 MCP server and mobile-first panel for Mindustry pixel-art workflows and music editing through a real openDAW browser session.

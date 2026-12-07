@@ -1,4 +1,4 @@
-import { McpServer } from "@modelcontextprotocol/server";
+import { McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import { createSpriteSheetLayout, transformPixelGrid, validateSpriteGrid } from "./lib/sprites";
@@ -17,10 +17,15 @@ function textResult(value: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] };
 }
 
+// The relay returns the MCP wire shape. Narrow it to the SDK's public result type here.
+async function openDawResult(result: Promise<unknown>): Promise<CallToolResult> {
+  return await result as CallToolResult;
+}
+
 function createServer(request?: Request) {
   const server = new McpServer({
     name: "mindustry-creative-mcp",
-    version: "0.2.1"
+    version: "0.2.2"
   });
 
   server.registerTool(
@@ -131,7 +136,7 @@ function createServer(request?: Request) {
       description: "Get one part of the actual openDAW JavaScript scripting API. Read part 1 first, then every remaining part before writing scripts.",
       inputSchema: z.object({ part: z.number().int().min(1) })
     },
-    async ({ part }) => callOpenDawTool(request, "get_api", { part })
+    async ({ part }) => openDawResult(callOpenDawTool(request, "get_api", { part }))
   );
 
   server.registerTool(
@@ -140,7 +145,7 @@ function createServer(request?: Request) {
       description: "Get the connected studio's current project, selected objects, editor focus, playhead and loop range.",
       inputSchema: z.object({})
     },
-    async () => callOpenDawTool(request, "get_context", {})
+    async () => openDawResult(callOpenDawTool(request, "get_context", {}))
   );
 
   server.registerTool(
@@ -149,7 +154,7 @@ function createServer(request?: Request) {
       description: "Start or rename an openDAW editing task. Use before a multi-script edit to group changes into one undo step.",
       inputSchema: z.object({ title: z.string().min(1).max(120) })
     },
-    async ({ title }) => callOpenDawTool(request, "begin_task", { title })
+    async ({ title }) => openDawResult(callOpenDawTool(request, "begin_task", { title }))
   );
 
   server.registerTool(
@@ -158,7 +163,7 @@ function createServer(request?: Request) {
       description: "Execute JavaScript in the user's connected openDAW browser studio. This can modify the current music project; use only for a change the user requested.",
       inputSchema: z.object({ code: z.string().min(1).max(100000) })
     },
-    async ({ code }) => callOpenDawTool(request, "run_script", { code })
+    async ({ code }) => openDawResult(callOpenDawTool(request, "run_script", { code }))
   );
 
   server.registerTool(
@@ -170,7 +175,7 @@ function createServer(request?: Request) {
         code: z.string().min(1).max(100000)
       })
     },
-    async ({ title, code }) => executeOpenDawScript(request, title, code)
+    async ({ title, code }) => openDawResult(executeOpenDawScript(request, title, code))
   );
 
   server.registerTool(
@@ -179,7 +184,7 @@ function createServer(request?: Request) {
       description: "Finish the current openDAW editing task.",
       inputSchema: z.object({})
     },
-    async () => callOpenDawTool(request, "end_task", {})
+    async () => openDawResult(callOpenDawTool(request, "end_task", {}))
   );
 
   return server;
@@ -197,7 +202,7 @@ export default {
       return Response.json({
         ok: true,
         name: "Mindustry Creative MCP",
-        version: "0.2.1",
+        version: "0.2.2",
         integrations: { openDAW: "remote-agent-relay" }
       });
     }

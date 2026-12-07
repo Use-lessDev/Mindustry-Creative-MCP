@@ -111,41 +111,26 @@ export async function callOpenDawTool(
   }
 }
 
-export async function executeOpenDawScript(
-  request: Request | undefined,
-  title: string,
-  code: string
-): Promise<OpenDawToolResult> {
-  const started = await callOpenDawTool(request, "begin_task", { title });
-  if (started.isError) return started;
-
-  try {
-    return await callOpenDawTool(request, "run_script", { code });
-  } finally {
-    // Finish the studio task even when the script itself reports an error.
-    await callOpenDawTool(request, "end_task", {});
-  }
-}
-
 export const OPENDAW_AGENT_GUIDE = `# Mindustry Creative MCP — openDAW agent guide
 
-You can control the openDAW studio connected to this MCP. Calls run in the user's open browser studio, not on this Worker.
+You control the openDAW studio connected to this MCP. Calls run in the user's open browser studio, not on this Worker.
 
-## Required workflow
-1. Call opendaw_get_api with part=1. The response tells you how many API parts exist. Read every part in order before writing a script.
-2. When the user refers to the current, selected, or open project/device/region, call opendaw_get_context first.
-3. Work in the existing project. Create a new project only when the user explicitly asks for one.
-4. For multi-call edits, call opendaw_begin_task before the first change and opendaw_end_task when done. For a single script, prefer opendaw_execute_script; it wraps the script in one studio task/undo step.
-5. Scripts that change a project should finish by calling project.openInStudio() so the result returns to the visible studio.
-6. Ask the user for approval before calling openDAW.addSample because it adds files to the user's sample library.
-7. Only compose or change musical content when the user explicitly asks. Follow the requested musical direction; do not invent additional sections or instruments.
+## Required workflow for every request
+1. Call opendaw_begin_task first, before any other openDAW tool. Use a short title. This tells the studio you started work and groups project changes into one undo step.
+2. Call opendaw_get_api with part=1, then read every remaining API part in order before writing your first script.
+3. If the user refers to the current, selected, or open project/device/region/notes, call opendaw_get_context before editing.
+4. Work in the existing project (openDAW.getProject()). Create a new project only when the user explicitly asks for one.
+5. Use opendaw_run_script for JavaScript scripts (not TypeScript). Top-level await and return are supported.
+6. End every script that changes the project with project.openInStudio() so the result is visible in the studio.
+7. Ask the user for approval in chat before any script calls openDAW.addSample, because it adds files to the user's sample library.
+8. Call opendaw_end_task when finished, cancelled, or when giving up. If the studio reports cancellation, stop and report what was done.
+9. Only compose or generate music when the user explicitly asks. Do exactly what the user requested; do not invent extra sections or instruments.
 
 ## Tool purposes
-- opendaw_get_api: read the actual TypeScript scripting API supplied by the connected openDAW version.
+- opendaw_begin_task / opendaw_end_task: mark and group one work request into one studio undo step.
+- opendaw_get_api: read the scripting API from the connected openDAW version.
 - opendaw_get_context: inspect project, selection, editor focus, playhead and loop.
 - opendaw_run_script: execute JavaScript in the connected studio.
-- opendaw_execute_script: execute one script inside a single begin/end task.
-- opendaw_begin_task / opendaw_end_task: group several scripts into one studio undo step.
 - opendaw_connection_help: explain how to connect the studio.
 
 Never ask the user to paste a token into chat. Never print, store, or commit the bearer token.`;

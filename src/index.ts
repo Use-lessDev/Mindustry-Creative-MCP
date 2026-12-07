@@ -3,6 +3,11 @@ import { createMcpHandler } from "agents/mcp/server";
 import { z } from "zod";
 import { createSpriteSheetLayout, transformPixelGrid, validateSpriteGrid } from "./lib/sprites";
 import { createMusicBlueprint } from "./lib/music";
+import {
+  callOpenDawTool,
+  executeOpenDawScript,
+  OPENDAW_AGENT_GUIDE
+} from "./lib/opendaw";
 
 interface Env {
   ASSETS: Fetcher;
@@ -12,10 +17,10 @@ function textResult(value: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] };
 }
 
-function createServer() {
+function createServer(request?: Request) {
   const server = new McpServer({
     name: "mindustry-creative-mcp",
-    version: "0.1.0"
+    version: "0.2.0"
   });
 
   server.registerTool(
@@ -74,7 +79,7 @@ function createServer() {
   server.registerTool(
     "create_music_blueprint",
     {
-      description: "Create an arrangement blueprint for an openDAW music project. This does not yet create an openDAW session or render audio.",
+      description: "Create an arrangement blueprint for an openDAW music project. This blueprint is not itself an audio file.",
       inputSchema: z.object({
         title: z.string().max(120).default("Untitled Mindustry Track"),
         bpm: z.number().int().min(40).max(240).default(120),
@@ -94,18 +99,109 @@ function createServer() {
     }
   );
 
+  server.registerTool(
+    "opendaw_connection_help",
+    {
+      description: "Explain how to connect an openDAW browser studio to this MCP server. Does not reveal or store tokens.",
+      inputSchema: z.object({})
+    },
+    async () => textResult({
+      instructions: [
+        "Open https://opendaw.studio and keep the studio tab open.",
+        "In the openDAW menu, choose Connect Agent > OpenDAW Server > Copy Command.",
+        "The copied command contains a private Bearer token. Keep it secret; do not paste it into chat or commit it.",
+        "Configure your MCP client to use this server's /mcp URL and send Authorization: Bearer <the token from the copied command>.",
+        "The studio must remain connected while the agent edits the project."
+      ],
+      upstream: "https://live.opendaw.studio/agent/mcp"
+    }));
+
+  server.registerTool(
+    "opendaw_agent_guide",
+    {
+      description: "Read the operating rules for safely editing the connected openDAW project.",
+      inputSchema: z.object({})
+    },
+    async () => textResult(OPENDAW_AGENT_GUIDE)
+  );
+
+  server.registerTool(
+    "opendaw_get_api",
+    {
+      description: "Get one part of the actual openDAW JavaScript scripting API. Read part 1 first, then every remaining part before writing scripts.",
+      inputSchema: z.object({ part: z.number().int().min(1) })
+    },
+    async ({ part }) => callOpenDawTool(request, "get_api", { part })
+  );
+
+  server.registerTool(
+    "opendaw_get_context",
+    {
+      description: "Get the connected studio's current project, selected objects, editor focus, playhead and loop range.",
+      inputSchema: z.object({})
+    },
+    async () => callOpenDawTool(request, "get_context", {})
+  );
+
+  server.registerTool(
+    "opendaw_begin_task",
+    {
+      description: "Start or rename an openDAW editing task. Use before a multi-script edit to group changes into one undo step.",
+      inputSchema: z.object({ title: z.string().min(1).max(120) })
+    },
+    async ({ title }) => callOpenDawTool(request, "begin_task", { title })
+  );
+
+  server.registerTool(
+    "opendaw_run_script",
+    {
+      description: "Execute JavaScript in the user's connected openDAW browser studio. This can modify the current music project; use only for a change the user requested.",
+      inputSchema: z.object({ code: z.string().min(1).max(100000) })
+    },
+    async ({ code }) => callOpenDawTool(request, "run_script", { code })
+  );
+
+  server.registerTool(
+    "opendaw_execute_script",
+    {
+      description: "Run one requested JavaScript edit in the connected openDAW studio, automatically grouping it into one task/undo step. Scripts that change a project should finish with project.openInStudio().",
+      inputSchema: z.object({
+        title: z.string().min(1).max(120),
+        code: z.string().min(1).max(100000)
+      })
+    },
+    async ({ title, code }) => executeOpenDawScript(request, title, code)
+  );
+
+  server.registerTool(
+    "opendaw_end_task",
+    {
+      description: "Finish the current openDAW editing task.",
+      inputSchema: z.object({})
+    },
+    async () => callOpenDawTool(request, "end_task", {})
+  );
+
   return server;
 }
 
-const mcpHandler = createMcpHandler(createServer, { route: "/mcp" });
+const mcpHandler = createMcpHandler(
+  context => createServer(context?.requestInfo),
+  { route: "/mcp" }
+);
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/health") {
-      return Response.json({ ok: true, name: "Mindustry Creative MCP", version: "0.1.0" });
+      return Response.json({
+        ok: true,
+        name: "Mindustry Creative MCP",
+        version: "0.2.0",
+        integrations: { openDAW: "remote-agent-relay" }
+      });
     }
-    if (url.pathname === "/mcp" || url.pathname.startsWith("/mcp/")) {
+    if (url.pathname === "/mcp") {
       return mcpHandler(request, env, ctx);
     }
     return env.ASSETS.fetch(request);

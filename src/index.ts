@@ -5,7 +5,6 @@ import { createSpriteSheetLayout, transformPixelGrid, validateSpriteGrid } from 
 import { createMusicBlueprint } from "./lib/music";
 import {
   callOpenDawTool,
-  executeOpenDawScript,
   OPENDAW_AGENT_GUIDE
 } from "./lib/opendaw";
 
@@ -25,7 +24,7 @@ async function openDawResult(result: Promise<unknown>): Promise<CallToolResult> 
 function createServer(request?: Request) {
   const server = new McpServer({
     name: "mindustry-creative-mcp",
-    version: "0.2.2"
+    version: "0.2.3"
   });
 
   server.registerTool(
@@ -167,18 +166,6 @@ function createServer(request?: Request) {
   );
 
   server.registerTool(
-    "opendaw_execute_script",
-    {
-      description: "Run one requested JavaScript edit in the connected openDAW studio, automatically grouping it into one task/undo step. Scripts that change a project should finish with project.openInStudio().",
-      inputSchema: z.object({
-        title: z.string().min(1).max(120),
-        code: z.string().min(1).max(100000)
-      })
-    },
-    async ({ title, code }) => openDawResult(executeOpenDawScript(request, title, code))
-  );
-
-  server.registerTool(
     "opendaw_end_task",
     {
       description: "Finish the current openDAW editing task.",
@@ -202,7 +189,7 @@ export default {
       return Response.json({
         ok: true,
         name: "Mindustry Creative MCP",
-        version: "0.2.2",
+        version: "0.2.3",
         integrations: { openDAW: "remote-agent-relay" }
       });
     }

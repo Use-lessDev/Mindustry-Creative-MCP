@@ -16,3 +16,56 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
+      - name: Smoke test published Worker
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+
+          const base = "https://mindustry-creative-mcp.morajoetorajo2.workers.dev";
+          const healthResponse = await fetch(base + "/health");
+          assert.equal(healthResponse.status, 200, "health endpoint must respond");
+          const health = await healthResponse.json();
+          assert.equal(health.ok, true);
+          assert.equal(health.version, "0.3.1");
+          assert.equal(health.tools, 11);
+
+          const mcp = async (message, id) => {
+            const response = await fetch(base + "/mcp", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "MCP-Protocol-Version": "2025-11-25"
+              },
+              body: JSON.stringify({ jsonrpc: "2.0", id, ...message })
+            });
+            assert.equal(response.status, 200);
+            return response.json();
+          };
+
+          const init = await mcp({
+            method: "initialize",
+            params: {
+              protocolVersion: "2025-11-25",
+              capabilities: {},
+              clientInfo: { name: "github-actions-smoke-test", version: "1" }
+            }
+          }, 1);
+          assert.equal(init.result.protocolVersion, "2025-11-25");
+
+          const listing = await mcp({ method: "tools/list" }, 2);
+          assert.equal(listing.result.tools.length, 11);
+          assert.ok(listing.result.tools.some(tool => tool.name === "opendaw_run_script"));
+
+          const sprite = await mcp({
+            method: "tools/call",
+            params: {
+              name: "validate_sprite_grid",
+              arguments: { width: 64, height: 32, cellSize: 8 }
+            }
+          }, 3);
+          const value = JSON.parse(sprite.result.content[0].text);
+          assert.equal(value.valid, true);
+          assert.equal(value.columns, 8);
+          console.log("Published Worker smoke test passed:", health.version, "with", health.tools, "tools.");
+          NODE

@@ -1,8 +1,9 @@
 export const OPENDAW_RELAY_URL = "https://live.opendaw.studio/agent/mcp";
 
 export interface OpenDawToolResult {
+  resultType: "complete";
   content: Array<{ type: "text"; text: string }>;
-  isError: boolean;
+  isError?: boolean;
 }
 
 interface RelayRpcResponse {
@@ -15,8 +16,9 @@ interface RelayRpcResponse {
 }
 
 const toolText = (text: string, isError = false): OpenDawToolResult => ({
+  resultType: "complete",
   content: [{ type: "text", text }],
-  isError
+  ...(isError ? { isError: true } : {})
 });
 
 function bearerHeader(request?: Request): string | null {

@@ -30,7 +30,7 @@ test("health endpoint returns version and MCP tool count", async () => {
   assert.equal(response.status, 200);
   assert.equal(body.ok, true);
   assert.equal(body.version, "0.3.0");
-  assert.equal(body.tools, 10);
+  assert.equal(body.tools, 11);
 });
 
 test("initialize negotiates a supported MCP protocol version", async () => {

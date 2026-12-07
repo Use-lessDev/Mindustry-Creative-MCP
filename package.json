@@ -1,6 +1,6 @@
 {
   "name": "mindustry-creative-mcp",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "MCP toolkit and mobile-first creative workspace for Mindustry assets and openDAW workflows.",
   "type": "module",

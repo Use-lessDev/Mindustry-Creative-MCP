@@ -20,7 +20,7 @@ function textResult(value: unknown) {
 function createServer(request?: Request) {
   const server = new McpServer({
     name: "mindustry-creative-mcp",
-    version: "0.2.0"
+    version: "0.2.1"
   });
 
   server.registerTool(
@@ -197,7 +197,7 @@ export default {
       return Response.json({
         ok: true,
         name: "Mindustry Creative MCP",
-        version: "0.2.0",
+        version: "0.2.1",
         integrations: { openDAW: "remote-agent-relay" }
       });
     }

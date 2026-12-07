@@ -1,23 +1,17 @@
 {
   "name": "mindustry-creative-mcp",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
-  "description": "MCP toolkit and mobile-first creative workspace for Mindustry assets and openDAW workflows.",
+  "description": "Standalone Cloudflare MCP server and mobile-first creative workspace for Mindustry assets and openDAW workflows.",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "build": "tsc --noEmit",
-    "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "agents": "0.35.0",
-    "@modelcontextprotocol/server": "2.4.0",
-    "zod": "^4.6.7"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test",
+    "build": "npm run typecheck && npm test",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "latest",
-    "@types/node": "^22.18.0",
     "typescript": "^6.0.0",
     "wrangler": "latest"
   }

@@ -1,6 +1,6 @@
 # Mindustry Creative MCP
 
-**Versão:** 0.3.0  
+**Versão:** 0.3.1  
 **Entrada de produção:** `worker.js`  
 **Runtime:** Cloudflare Workers, sem dependências npm no runtime.
 
